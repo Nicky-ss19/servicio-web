@@ -1,0 +1,14 @@
+{
+  "name": "servicio-web",
+  "version": "1.0.0",
+  "description": "Tarea 5 de Programación Web: servicio web de una agenda de contactos con Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Nicole Alejandra Santana Sánchez",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}
