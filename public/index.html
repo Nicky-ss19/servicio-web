@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi servicio web | Nicky Santana</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Sacramento&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <header class="cabecera">
+        <p class="mi-nombre">el servicio web de Nicky</p>
+        <h1>Agenda con Express</h1>
+        <p class="subtitulo">Esta página es solo para probar mi servicio. Los contactos los guarda mi propio servidor en <code>/agenda</code>.</p>
+    </header>
+
+    <main class="contenedor">
+
+        <section class="tarjeta formulario">
+            <h2>Probar el POST</h2>
+            <form id="formContacto" novalidate>
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" maxlength="40" placeholder="Ej: María" autocomplete="off">
+
+                <label for="apellido">Apellido</label>
+                <input type="text" id="apellido" maxlength="40" placeholder="Ej: López" autocomplete="off">
+
+                <label for="telefono">Teléfono</label>
+                <input type="tel" id="telefono" maxlength="20" placeholder="Ej: 809-555-1234" autocomplete="off">
+
+                <button type="submit" id="botonGuardar" class="boton-guardar">Guardar contacto</button>
+                <p id="mensaje" class="mensaje" role="status"></p>
+            </form>
+
+            <div class="rutas">
+                <p class="titulo-rutas">Mis rutas</p>
+                <p><span class="metodo get">GET</span> <code>/agenda</code> lista los contactos</p>
+                <p><span class="metodo post">POST</span> <code>/agenda</code> guarda uno nuevo</p>
+            </div>
+        </section>
+
+        <section class="tarjeta lista">
+            <div class="lista-cabecera">
+                <h2>Probar el GET <span id="contador" class="contador"></span></h2>
+                <button id="botonRecargar" class="boton-recargar">Recargar</button>
+            </div>
+            <div id="contenido" class="contenido"></div>
+        </section>
+
+    </main>
+
+    <footer class="pie">
+        Tarea 5 de Programación Web | Nicole Alejandra Santana Sánchez (2025-1213) | ITLA 2026-C-3
+    </footer>
+
+    <script>
+        // Como la página la sirve el mismo servidor, la ruta empieza desde aquí
+        const URL_AGENDA = '/agenda'
+
+        function cargarContactos() {
+            const contenido = document.getElementById('contenido')
+            contenido.innerHTML = '<p class="aviso">Cargando contactos...</p>'
+
+            fetch(URL_AGENDA)
+                .then((respuesta) => respuesta.json())
+                .then((contactos) => {
+                    document.getElementById('contador').textContent = '(' + contactos.length + ')'
+                    contenido.innerHTML = ''
+                    // los más nuevos arriba
+                    contactos.slice().reverse().forEach((c) => {
+                        const fila = document.createElement('div')
+                        fila.className = 'contacto'
+
+                        const inicial = document.createElement('div')
+                        inicial.className = 'inicial'
+                        inicial.textContent = (c.nombre || '?').charAt(0).toUpperCase()
+
+                        const datos = document.createElement('div')
+                        const nombre = document.createElement('p')
+                        nombre.className = 'nombre-contacto'
+                        nombre.textContent = c.nombre + ' ' + c.apellido
+                        const tel = document.createElement('p')
+                        tel.className = 'telefono'
+                        tel.textContent = c.telefono
+
+                        datos.append(nombre, tel)
+                        fila.append(inicial, datos)
+                        contenido.appendChild(fila)
+                    })
+                })
+                .catch(() => {
+                    contenido.innerHTML = '<p class="aviso error">No se pudo conectar con el servidor. ¿Está corriendo?</p>'
+                })
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById('mensaje')
+            mensaje.textContent = texto
+            mensaje.className = 'mensaje ' + tipo
+        }
+
+        document.getElementById('formContacto').addEventListener('submit', (evento) => {
+            evento.preventDefault()
+
+            const contacto = {
+                nombre: document.getElementById('nombre').value.trim(),
+                apellido: document.getElementById('apellido').value.trim(),
+                telefono: document.getElementById('telefono').value.trim()
+            }
+
+            if (!contacto.nombre || !contacto.apellido || !contacto.telefono) {
+                mostrarMensaje('Llena los tres campos, por favor.', 'error')
+                return
+            }
+
+            fetch(URL_AGENDA, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(contacto)
+            })
+                .then((respuesta) => {
+                    if (!respuesta.ok) throw new Error('Error ' + respuesta.status)
+                    mostrarMensaje('¡Listo! ' + contacto.nombre + ' se guardó en mi servidor.', 'exito')
+                    document.getElementById('formContacto').reset()
+                    cargarContactos()
+                })
+                .catch(() => mostrarMensaje('No se pudo guardar. Intenta otra vez.', 'error'))
+        })
+
+        document.getElementById('botonRecargar').addEventListener('click', cargarContactos)
+
+        cargarContactos()
+    </script>
+
+</body>
+</html>
